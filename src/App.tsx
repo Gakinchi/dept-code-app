@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Dept_deptcasesService, Dept_deptcasesModel } from './generated'
+import { logIfFailed } from './errorTable.ts'
 import './App.css'
 
 type DeptCase = Dept_deptcasesModel.Dept_deptcases
@@ -13,7 +14,7 @@ function App() {
 
   async function load() {
     setState('loading')
-    const result = await Dept_deptcasesService.getAll()
+    const result = logIfFailed(await Dept_deptcasesService.getAll(), 'load cases')
     if (result.success && result.data) {
       setCases(result.data)
       setState('ready')
@@ -29,7 +30,10 @@ function App() {
 
   async function addCase() {
     if (!title.trim()) return
-    const result = await Dept_deptcasesService.create({ dept_name: title.trim(), statecode: 0 })
+    const result = logIfFailed(
+      await Dept_deptcasesService.create({ dept_name: title.trim(), statecode: 0 }),
+      'create case',
+    )
     if (result.success) {
       setTitle('')
       await load()

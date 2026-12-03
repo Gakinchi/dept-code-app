@@ -5,6 +5,13 @@
  */
 
 export const dataSourcesInfo = {
+  "dept_apperrors": {
+    "tableId": "",
+    "version": "",
+    "primaryKey": "dept_apperrorid",
+    "dataSourceType": "Dataverse",
+    "apis": {}
+  },
   "dept_deptcases": {
     "tableId": "",
     "version": "",

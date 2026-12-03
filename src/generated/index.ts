@@ -5,7 +5,9 @@
 
 // Models
 export * as CommonModels from './models/CommonModels';
+export * as Dept_apperrorsModel from './models/Dept_apperrorsModel';
 export * as Dept_deptcasesModel from './models/Dept_deptcasesModel';
 
 // Services
+export * from './services/Dept_apperrorsService';
 export * from './services/Dept_deptcasesService';
