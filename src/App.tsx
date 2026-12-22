@@ -46,7 +46,15 @@ function App() {
 
   async function openCase(id: string) {
     const result = logIfFailed(await Dept_deptcasesService.get(id), 'open case')
-    setOpened(result.data)
+    if (result.success && result.data) {
+      setOpened(result.data)
+      setError('')
+      return
+    }
+
+    setOpened(undefined)
+    setError(result.error?.message ?? 'Case not found.')
+    setState('error')
   }
 
   return (
