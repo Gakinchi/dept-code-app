@@ -44,9 +44,8 @@ function App() {
     }
   }
 
-  async function openCase(id: string) {
-    const result = logIfFailed(await Dept_deptcasesService.get(id), 'open case')
-    setOpened(result.data)
+  function openCase(selectedCase: DeptCase) {
+    setOpened(selectedCase)
   }
 
   return (
@@ -80,7 +79,7 @@ function App() {
         <ul>
           {cases.map((c) => (
             <li key={c.dept_deptcaseid}>
-              <button type="button" className="link" onClick={() => void openCase(c.dept_deptcaseid)}>
+              <button type="button" className="link" onClick={() => openCase(c)}>
                 {c.dept_name ?? '(untitled)'}
               </button>
             </li>
