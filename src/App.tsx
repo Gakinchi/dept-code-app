@@ -11,6 +11,7 @@ function App() {
   const [state, setState] = useState<LoadState>('loading')
   const [error, setError] = useState('')
   const [title, setTitle] = useState('')
+  const [opened, setOpened] = useState<DeptCase>()
 
   async function load() {
     setState('loading')
@@ -43,6 +44,11 @@ function App() {
     }
   }
 
+  async function openCase(id: string) {
+    const result = logIfFailed(await Dept_deptcasesService.get(id), 'open case')
+    setOpened(result.data)
+  }
+
   return (
     <main className="app">
       <h1>Dept Case App</h1>
@@ -73,9 +79,19 @@ function App() {
       {state === 'ready' && cases.length > 0 && (
         <ul>
           {cases.map((c) => (
-            <li key={c.dept_deptcaseid}>{c.dept_name ?? '(untitled)'}</li>
+            <li key={c.dept_deptcaseid}>
+              <button type="button" className="link" onClick={() => void openCase(c.dept_deptcaseid)}>
+                {c.dept_name ?? '(untitled)'}
+              </button>
+            </li>
           ))}
         </ul>
+      )}
+      {opened && (
+        <section className="opened">
+          <h2>{opened.dept_name ?? '(untitled)'}</h2>
+          <p>Status: {opened.statecodename ?? 'Unknown'}</p>
+        </section>
       )}
     </main>
   )
