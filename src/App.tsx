@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Dept_deptcasesService, Dept_deptcasesModel } from './generated'
+import { logIfFailed } from './errorTable.ts'
 import './App.css'
 
 type DeptCase = Dept_deptcasesModel.Dept_deptcases
@@ -10,10 +11,11 @@ function App() {
   const [state, setState] = useState<LoadState>('loading')
   const [error, setError] = useState('')
   const [title, setTitle] = useState('')
+  const [opened, setOpened] = useState<DeptCase>()
 
   async function load() {
     setState('loading')
-    const result = await Dept_deptcasesService.getAll()
+    const result = logIfFailed(await Dept_deptcasesService.getAll(), 'load cases')
     if (result.success && result.data) {
       setCases(result.data)
       setState('ready')
@@ -29,7 +31,10 @@ function App() {
 
   async function addCase() {
     if (!title.trim()) return
-    const result = await Dept_deptcasesService.create({ dept_name: title.trim(), statecode: 0 })
+    const result = logIfFailed(
+      await Dept_deptcasesService.create({ dept_name: title.trim(), statecode: 0 }),
+      'create case',
+    )
     if (result.success) {
       setTitle('')
       await load()
@@ -37,6 +42,11 @@ function App() {
       setError(result.error?.message ?? 'Create failed.')
       setState('error')
     }
+  }
+
+  async function openCase(id: string) {
+    const result = logIfFailed(await Dept_deptcasesService.get(id), 'open case')
+    setOpened(result.data)
   }
 
   return (
@@ -69,9 +79,19 @@ function App() {
       {state === 'ready' && cases.length > 0 && (
         <ul>
           {cases.map((c) => (
-            <li key={c.dept_deptcaseid}>{c.dept_name ?? '(untitled)'}</li>
+            <li key={c.dept_deptcaseid}>
+              <button type="button" className="link" onClick={() => void openCase(c.dept_deptcaseid)}>
+                {c.dept_name ?? '(untitled)'}
+              </button>
+            </li>
           ))}
         </ul>
+      )}
+      {opened && (
+        <section className="opened">
+          <h2>{opened.dept_name ?? '(untitled)'}</h2>
+          <p>Status: {opened.statecodename ?? 'Unknown'}</p>
+        </section>
       )}
     </main>
   )

@@ -18,6 +18,11 @@
           "entitySetName": "dept_deptcases",
           "logicalName": "dept_deptcase",
           "isHidden": false
+        },
+        "apperrors": {
+          "entitySetName": "dept_apperrors",
+          "logicalName": "dept_apperror",
+          "isHidden": false
         }
       },
       "environmentVariableName": ""
